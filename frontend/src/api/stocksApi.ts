@@ -1,17 +1,19 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { API_URL } from '../api';
-import { STOCK } from '../constants';
+import { STOCK_DCF, STOCK_DDM } from '../constants';
 import type {
   DcfStock,
+  DdmStock,
   Stock,
   StockPrice,
-  UpdateStockDcfPriceRequest,
   UpdateStockDcfPriceResponse,
+  UpdateStockDdmPriceResponse,
+  UpdateStockPriceRequest,
 } from '../types/stock';
 
 export const stocksApi = createApi({
   reducerPath: 'stocksApi',
-  tagTypes: [STOCK],
+  tagTypes: [STOCK_DCF, STOCK_DDM],
   baseQuery: fetchBaseQuery({ baseUrl: API_URL, credentials: 'include' }),
   endpoints: (builder) => ({
     getSearchStocks: builder.query<Stock[], void>({
@@ -19,25 +21,39 @@ export const stocksApi = createApi({
     }),
     getStock: builder.query<Stock, string>({
       query: (ticker) => `/stocks/${ticker}`,
-      providesTags: [STOCK],
     }),
     getDcfStock: builder.query<DcfStock, string>({
       query: (ticker) => `/stocks/${ticker}/dcf`,
-      providesTags: [STOCK],
+      providesTags: [STOCK_DCF],
+    }),
+    getDdmStock: builder.query<DdmStock, string>({
+      query: (ticker) => `/stocks/${ticker}/ddm`,
+      providesTags: [STOCK_DDM],
     }),
     getStockPrice: builder.query<StockPrice, string>({
       query: (ticker) => `/stocks/${ticker}/price`,
     }),
     updateStockDcfPrice: builder.mutation<
       UpdateStockDcfPriceResponse,
-      UpdateStockDcfPriceRequest
+      UpdateStockPriceRequest
     >({
       query: ({ ticker, userGrowthRate }) => ({
         url: `/stocks/${ticker}/dcf`,
         method: 'PUT',
         body: { userGrowthRate },
       }),
-      invalidatesTags: [STOCK],
+      invalidatesTags: [STOCK_DCF],
+    }),
+    updateStockDdmPrice: builder.mutation<
+      UpdateStockDdmPriceResponse,
+      UpdateStockPriceRequest
+    >({
+      query: ({ ticker, userGrowthRate }) => ({
+        url: `/stocks/${ticker}/ddm`,
+        method: 'PUT',
+        body: { userGrowthRate },
+      }),
+      invalidatesTags: [STOCK_DDM],
     }),
   }),
 });
@@ -46,6 +62,8 @@ export const {
   useGetSearchStocksQuery,
   useGetStockQuery,
   useGetDcfStockQuery,
+  useGetDdmStockQuery,
   useGetStockPriceQuery,
   useUpdateStockDcfPriceMutation,
+  useUpdateStockDdmPriceMutation,
 } = stocksApi;
