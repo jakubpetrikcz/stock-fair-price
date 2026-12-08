@@ -14,6 +14,12 @@ export const menu: NavLinkType[] = [
     path: '/dcf',
   },
   {
+    name: 'DDM',
+    iconSrc: '/icons/chart-line-solid-full.svg',
+    alt: 'ddm',
+    path: '/ddm',
+  },
+  {
     name: 'Favorites',
     iconSrc: '/icons/heart-regular-full.svg',
     alt: 'favorites',

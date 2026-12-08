@@ -1,16 +1,16 @@
-export const getGrowthRate = (cashFlows: number[]) => {
-  const growths = cashFlows
-    .map((cashFlow, index) => {
+export const getGrowthRate = (values: number[]) => {
+  const growths = values
+    .map((value, index) => {
       if (index === 0) {
         return undefined;
       }
 
-      const prev = cashFlows[index - 1];
+      const prev = values[index - 1];
       if (prev === 0) {
         return 0
       };
 
-      return Number((((cashFlow - prev) / prev) * 100).toFixed(2));
+      return Number((((value - prev) / prev) * 100).toFixed(2));
     })
     .filter((growth): growth is number => growth !== undefined);
 

@@ -10,6 +10,8 @@ import type {
   User,
 } from '../../types/auth';
 import { API_URL } from '../../api';
+import { stocksApi } from '../../api/stocksApi';
+import { favoritesApi } from '../../features/favorites/api/favoritesApi';
 
 export const authApi = createApi({
   reducerPath: 'authApi',
@@ -43,6 +45,17 @@ export const authApi = createApi({
         url: 'users/logout',
         method: 'POST',
       }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+
+          dispatch(stocksApi.util.resetApiState());
+          dispatch(favoritesApi.util.resetApiState());
+          dispatch(authApi.util.resetApiState());
+        } catch {
+          /* empty */
+        }
+      },
       invalidatesTags: [AUTH],
     }),
   }),

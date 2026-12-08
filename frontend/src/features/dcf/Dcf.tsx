@@ -4,7 +4,10 @@ import { PricePerShareTable } from './components/PricePerShareTable';
 import { roundToMillions } from '../../utils/roundToMillions';
 import { useGetDcfStockQuery, useGetStockQuery } from '../../api/stocksApi';
 import { CurrentPriceTable } from './components/CurrentPriceTable';
-import { DcfTitle } from './DcfTitle';
+import { StockTitle } from '../../components/StockTitle/StockTitle';
+import { DcfDescription } from './components/DcfDescription';
+import { LoadingIndicator } from '../../components/LoadingIndicator/LoadingIndicator';
+import { ErrorDisplay } from '../../components/ErrorDisplay/ErrorDisplay';
 
 type DcfProps = {
   ticker: string;
@@ -19,11 +22,11 @@ export const Dcf = ({ ticker }: DcfProps) => {
   } = useGetDcfStockQuery(ticker);
 
   if (isLoading || isDcfLoading) {
-    return <div>Loading...</div>;
+    return <LoadingIndicator />;
   }
 
   if (!stock || isError || isDcfError) {
-    return <div>Error...</div>;
+    return <ErrorDisplay />;
   }
 
   const cashFlow = stock.free_cash_flow
@@ -52,22 +55,11 @@ export const Dcf = ({ ticker }: DcfProps) => {
 
   return (
     <div className='mt-5'>
-      <DcfTitle stockId={stock.id} />
-      <ul className='ml-5 list-disc'>
-        <li>
-          A business valuation method that determines fair value based on
-          expected future cash flows.
-        </li>
-        <li>
-          It is suitable for stable and profitable companies with predictable
-          cash flow and a long track record of results.
-        </li>
-        <li>
-          On the other hand, it is not ideal for startups and fast-growing
-          companies without stable profits - companies in the early stages of
-          development or those that have only recently gone public.
-        </li>
-      </ul>
+      <StockTitle
+        title='Discounted Cash Flow Analysis Model (DCF)'
+        stockId={stock.id}
+      />
+      <DcfDescription />
       <FcfTable
         ticker={ticker}
         cashFlows={cashFlows}
