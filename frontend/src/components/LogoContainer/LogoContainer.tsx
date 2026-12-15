@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { Dispatch, SetStateAction } from 'react';
-import { MenuButton } from '../MenuButton/MenuButton';
+import { SidebarToggleButton } from '../SidebarToggleButton/SidebarToggleButton';
+import { FAVICON } from '../../constants';
 
 type LogoContainerProps = {
   isOpen: boolean;
@@ -14,16 +15,12 @@ export const LogoContainer = ({ isOpen, setIsOpen }: LogoContainerProps) => {
 
   return (
     <div className='flex items-center justify-between mb-5'>
-      {isOpen && <Link to='/'>LOGO</Link>}
-      <MenuButton
-        iconSrc={
-          isOpen
-            ? '/icons/sidebar-collapse-fill.svg'
-            : '/icons/sidebar-expand-fill.svg'
-        }
-        alt={isOpen ? 'collapse icon' : 'expand icon'}
-        onClick={toggleSidebar}
-      />
+      {isOpen && (
+        <Link to='/' className='p-2.5'>
+          <img src={FAVICON} alt='logo' className='w-5 h-5' />
+        </Link>
+      )}
+      <SidebarToggleButton isOpen={isOpen} onClick={toggleSidebar} />
     </div>
   );
 };
