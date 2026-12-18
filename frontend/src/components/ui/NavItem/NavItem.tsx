@@ -20,8 +20,8 @@ export const NavItem = ({ name, iconSrc, alt, path, isOpen }: NavItemProps) => {
         },
       )}
     >
-      <img src={iconSrc} alt={alt} className='w-6 h-6' />
-      {isOpen && <p>{name}</p>}
+      <img src={iconSrc} alt={alt} className='w-5 h-5' />
+      {isOpen && <p className='text-sm'>{name}</p>}
     </Link>
   );
 };
