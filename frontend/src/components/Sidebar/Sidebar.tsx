@@ -9,20 +9,27 @@ export const Sidebar = () => {
   const { data: user } = useGetProfileQuery();
   const [isOpen, setIsOpen] = useState(true);
 
+  const toggleSidebar = () => {
+    setIsOpen((previousIsOpen) => !previousIsOpen);
+  };
+
   return (
-    <div
-      className={classNames(
-        'w-full max-w-fit min-h-svh px-5 py-8 z-10 shadow-2xl bg-white flex flex-col justify-between',
-        {
-          'min-w-62.5': isOpen,
-        },
-      )}
-    >
-      <div>
-        <LogoContainer isOpen={isOpen} setIsOpen={setIsOpen} />
-        <NavMenu isOpen={isOpen} />
+    <div className='w-20 shrink-0 md:w-auto'>
+      <div
+        className={classNames(
+          'fixed inset-y-0 left-0 z-20 min-h-svh shrink-0 overflow-hidden px-5 py-8 shadow-2xl bg-white flex flex-col justify-between transition-[width] duration-300 ease-in-out md:static md:z-10',
+          {
+            'w-62.5': isOpen,
+            'w-20': !isOpen,
+          },
+        )}
+      >
+        <div>
+          <LogoContainer isOpen={isOpen} onToggle={toggleSidebar} />
+          <NavMenu isOpen={isOpen} />
+        </div>
+        {user && <Profile user={user} isOpen={isOpen} />}
       </div>
-      {user && <Profile user={user} isOpen={isOpen} />}
     </div>
   );
 };

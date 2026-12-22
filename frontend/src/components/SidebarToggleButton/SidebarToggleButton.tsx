@@ -16,9 +16,14 @@ export const SidebarToggleButton = ({
 }: SidebarToggleButtonProps) => {
   const [isHovering, setIsHovering] = useState(false);
 
+  const handleClick = () => {
+    setIsHovering(false);
+    onClick();
+  };
+
   return (
     <button
-      onClick={onClick}
+      onClick={handleClick}
       className='cursor-pointer border-0 p-2.5 hover:bg-purple-100 hover:rounded-2xl'
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
@@ -31,7 +36,7 @@ export const SidebarToggleButton = ({
               ? SIDEBAR_COLLAPSE_ICON
               : FAVICON
         }
-        alt={isOpen ? 'expand icon' : 'collapse icon'}
+        alt='sidebar toggle icon'
         className='w-5 h-5'
       />
     </button>

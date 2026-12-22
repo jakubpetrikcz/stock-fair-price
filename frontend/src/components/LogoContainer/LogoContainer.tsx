@@ -1,18 +1,13 @@
 import { Link } from 'react-router';
-import type { Dispatch, SetStateAction } from 'react';
 import { SidebarToggleButton } from '../SidebarToggleButton/SidebarToggleButton';
 import { FAVICON } from '../../constants';
 
 type LogoContainerProps = {
   isOpen: boolean;
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
+  onToggle: () => void;
 };
 
-export const LogoContainer = ({ isOpen, setIsOpen }: LogoContainerProps) => {
-  const toggleSidebar = () => {
-    setIsOpen((prevState) => !prevState);
-  };
-
+export const LogoContainer = ({ isOpen, onToggle }: LogoContainerProps) => {
   return (
     <div className='flex items-center justify-between mb-5'>
       {isOpen && (
@@ -20,7 +15,7 @@ export const LogoContainer = ({ isOpen, setIsOpen }: LogoContainerProps) => {
           <img src={FAVICON} alt='logo' className='w-5 h-5' />
         </Link>
       )}
-      <SidebarToggleButton isOpen={isOpen} onClick={toggleSidebar} />
+      <SidebarToggleButton isOpen={isOpen} onClick={onToggle} />
     </div>
   );
 };
