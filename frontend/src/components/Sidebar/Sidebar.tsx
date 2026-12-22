@@ -17,7 +17,7 @@ export const Sidebar = () => {
     <div className='w-20 shrink-0 md:w-auto'>
       <div
         className={classNames(
-          'fixed inset-y-0 left-0 z-20 min-h-svh shrink-0 overflow-hidden px-5 py-8 shadow-2xl bg-white flex flex-col justify-between transition-[width] duration-300 ease-in-out md:static md:z-10',
+          'fixed inset-y-0 left-0 z-20 min-h-svh shrink-0 overflow-hidden px-5 py-8 shadow-2xl bg-white flex flex-col justify-between transition-[width] duration-300 ease-in-out md:static',
           {
             'w-62.5': isOpen,
             'w-20': !isOpen,
