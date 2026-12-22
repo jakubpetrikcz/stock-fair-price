@@ -1,72 +1,12 @@
 const { Router } = require('express');
-const { execFile } = require('node:child_process');
-const path = require('node:path');
 const pool = require('../config/dbConfig.js');
 const protect = require('../middleware/auth.js');
 const roundToMillions = require('../utils/roundToMillions.js');
 const getFutureFcfs = require('../utils/getFutureFcfs.js');
 const calculateDcfFairPrice = require('../utils/calculateDcfFairPrice.js');
+const fetchStockPrice = require('../utils/fetchStockPrice.js');
 
 const router = Router();
-const PYTHON_BIN = process.env.PYTHON_BIN || 'python3';
-const getStockPriceScript = path.join(
-  __dirname,
-  '..',
-  'api',
-  'get_stock_price.py',
-);
-
-const fetchStockPriceFromApi = async (ticker) => {
-  const response = await fetch(
-    `${process.env.PRICE_API_URL}?ticker=${encodeURIComponent(ticker)}`,
-  );
-
-  const body = await response.text();
-  let data;
-
-  try {
-    data = JSON.parse(body);
-  } catch {
-    throw new Error(
-      `Price API returned NON-JSON response (${response.status}): ${body}`,
-    );
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Current stock price is unavailable');
-  }
-
-  return data;
-};
-
-const fetchStockPriceFromScript = (ticker) =>
-  new Promise((resolve, reject) => {
-    execFile(
-      PYTHON_BIN,
-      [getStockPriceScript, ticker],
-      { timeout: 10000 },
-      (error, stdout, stderr) => {
-        if (error) {
-          reject(new Error(stderr.trim() || error.message));
-          return;
-        }
-
-        try {
-          resolve(JSON.parse(stdout));
-        } catch (parseError) {
-          reject(parseError);
-        }
-      },
-    );
-  });
-
-const fetchStockPrice = (ticker) => {
-  if (process.env.PRICE_API_URL) {
-    return fetchStockPriceFromApi(ticker);
-  }
-
-  return fetchStockPriceFromScript(ticker);
-};
 
 router.get('/', async (req, res) => {
   try {
@@ -201,6 +141,72 @@ router.put('/:ticker/dcf', protect, async (req, res) => {
   } catch (error) {
     console.error(error.message);
     res.status(503).json({ error: 'DCF price is unavailable' });
+  }
+});
+
+router.get('/:ticker/ddm', protect, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { ticker } = req.params;
+
+    const getDdmStock = await pool.query(
+      `SELECT
+        fair_value,
+        growth_rate
+      FROM user_ddm_valuations
+      WHERE user_id = $1
+      AND company_id = (
+        SELECT id
+        FROM sec_companies
+        WHERE ticker = $2
+      )`,
+      [userId, ticker],
+    );
+    res.json(getDdmStock.rows[0]);
+  } catch (error) {
+    console.error(error.message);
+    res.status(503).json({ error: 'Current stock is unavailable' });
+  }
+});
+
+router.put('/:ticker/ddm', protect, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { ticker } = req.params;
+    const { userGrowthRate } = req.body;
+
+    const getStock = await pool.query(
+      'SELECT * FROM sec_companies WHERE ticker = $1',
+      [ticker],
+    );
+    const stock = getStock.rows[0];
+
+    const yearlyDividends = stock.yearly_dividends;
+
+    const USER_DISCOUNT_RATE = 0.085;
+
+    const fairPrice = Number(
+      (
+        (yearlyDividends[yearlyDividends.length - 1] *
+          (1 + userGrowthRate / 100)) /
+        (USER_DISCOUNT_RATE - userGrowthRate / 100)
+      ).toFixed(2),
+    );
+
+    await pool.query(
+      `INSERT INTO user_ddm_valuations (user_id, company_id, growth_rate, fair_value)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (user_id, company_id) DO UPDATE SET
+          growth_rate = EXCLUDED.growth_rate,
+          fair_value = EXCLUDED.fair_value
+       RETURNING *`,
+      [userId, stock.id, userGrowthRate, fairPrice],
+    );
+
+    res.json({ fairPrice });
+  } catch (error) {
+    console.error(error.message);
+    res.status(503).json({ error: 'DDM price is unavailable' });
   }
 });
 

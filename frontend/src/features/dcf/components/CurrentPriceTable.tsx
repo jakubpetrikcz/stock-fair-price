@@ -1,5 +1,7 @@
 import classNames from 'classnames';
 import { useGetStockPriceQuery } from '../../../api/stocksApi';
+import { LoadingIndicator } from '../../../components/LoadingIndicator/LoadingIndicator';
+import { ErrorDisplay } from '../../../components/ErrorDisplay/ErrorDisplay';
 
 const formatPrice = (price: number, currency?: string | null) => {
   const options: Intl.NumberFormatOptions = {
@@ -32,11 +34,11 @@ export const CurrentPriceTable = ({
   });
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <LoadingIndicator />;
   }
 
   if (!stockPrice || isError) {
-    return <div>Error...</div>;
+    return <ErrorDisplay />;
   }
 
   const difference = Number(

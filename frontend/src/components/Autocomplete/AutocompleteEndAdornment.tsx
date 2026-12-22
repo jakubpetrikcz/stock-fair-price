@@ -1,5 +1,10 @@
 import classNames from 'classnames';
 import { type Dispatch, type RefObject, type SetStateAction } from 'react';
+import {
+  CLEAR_ICON,
+  DROPDOWN_CLOSE_ICON,
+  DROPDOWN_OPEN_ICON,
+} from '../../constants';
 
 type AutocompleteEndAdornmentProps = {
   value: string;
@@ -33,11 +38,7 @@ export const AutocompleteEndAdornment = ({
           { block: value, hidden: !value },
         )}
       >
-        <img
-          src='/icons/xmark-solid-full.svg'
-          alt='clear'
-          className='w-5 h-5 opacity-50'
-        />
+        <img src={CLEAR_ICON} alt='clear' className='w-5 h-5 opacity-50' />
       </button>
       <button
         onMouseDown={(e) => e.preventDefault()}
@@ -48,11 +49,7 @@ export const AutocompleteEndAdornment = ({
         className='cursor-pointer hover:bg-gray-50 rounded-[50%] p-1'
       >
         <img
-          src={
-            focused
-              ? '/icons/caret-up-solid-full.svg'
-              : '/icons/caret-down-solid-full.svg'
-          }
+          src={focused ? DROPDOWN_CLOSE_ICON : DROPDOWN_OPEN_ICON}
           alt='open'
           className='w-5 h-5 opacity-50'
         />

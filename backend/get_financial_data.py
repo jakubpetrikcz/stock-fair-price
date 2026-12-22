@@ -11,6 +11,8 @@ load_dotenv()
 
 USER_DISCOUNT_RATE = 0.085
 PERPETUAL_GROWTH_RATE = 0.025
+USER_DCF_GROWTH_RATE = 10
+USER_DDM_GROWTH_RATE = 5
 
 
 def calculateDcfFairPrice(
@@ -66,7 +68,8 @@ def getFutureFcfs(cashFlows, userGrowthRate):
         future_fcfs["future"])
 
     future_fcfs["future"].append(terminal_values["terminal_value_fcf"])
-    future_fcfs["pvOfFFCF"].append(terminal_values["terminal_value_pv_of_ffcf"])
+    future_fcfs["pvOfFFCF"].append(
+        terminal_values["terminal_value_pv_of_ffcf"])
 
     return future_fcfs
 
@@ -99,7 +102,10 @@ def update_company(cursor, ticker, data):
             free_cash_flow=%s,
             shares_outstanding=%s,
             dcf_future_fcfs=%s,
-            dcf_fair_value=%s
+            dcf_fair_value=%s,
+            annual_dividends=%s,
+            yearly_dividends=%s,
+            ddm_fair_value=%s
         WHERE ticker=%s
         """,
         (
@@ -108,7 +114,10 @@ def update_company(cursor, ticker, data):
             json.dumps(data["free_cash_flow"]),
             data["shares_outstanding"],
             json.dumps(data["future_fcfs"]),
-            data["fair_price"],
+            data["dcf_fair_price"],
+            json.dumps(data["annual_dividends"]),
+            json.dumps(data["yearly_dividends"]),
+            data["ddm_fair_value"],
             ticker
         )
     )
@@ -123,7 +132,7 @@ def get_financial_data():
     )
 
     cursor.execute(
-        "SELECT * FROM sec_companies ORDER BY id"
+        "SELECT ticker FROM sec_companies ORDER BY id"
     )
 
     rows = cursor.fetchall()
@@ -146,7 +155,10 @@ def get_financial_data():
             "free_cash_flow": [],
             "shares_outstanding": 0,
             "future_fcfs": {},
-            "fair_price": 0
+            "dcf_fair_price": 0,
+            "annual_dividends": {},
+            "yearly_dividends": [],
+            "ddm_fair_value": 0,
         }
 
         try:
@@ -210,6 +222,7 @@ def get_financial_data():
                     info["sharesOutstanding"]
                 )
 
+            # dcf
             free_cash_flows = company_data["free_cash_flow"]
 
             cash_equivalents = round(
@@ -226,7 +239,7 @@ def get_financial_data():
 
             cash_flows = [item["cash_flow"] for item in cash_flow]
 
-            future_fcfs = getFutureFcfs(cash_flows, 10)
+            future_fcfs = getFutureFcfs(cash_flows, USER_DCF_GROWTH_RATE)
             company_data["future_fcfs"] = future_fcfs
 
             fair_price = calculateDcfFairPrice(
@@ -235,7 +248,44 @@ def get_financial_data():
                 shares_outstanding,
                 future_fcfs,
             )
-            company_data["fair_price"] = fair_price
+            company_data["dcf_fair_price"] = fair_price
+
+            # ddm
+            dividends = ticker.dividends
+
+            if len(dividends) != 0:
+                annual_dividends = dividends.groupby(
+                    dividends.index.year).last().tail(5)
+
+                print(annual_dividends)
+
+                current_year = pd.Timestamp.now().year
+                last_year = annual_dividends.index[-1]
+
+                if last_year >= current_year - 4:
+
+                    dividend_payout_count = dividends.groupby(
+                        dividends.index.year).count().iloc[-2]
+
+                    print(dividend_payout_count)
+
+                    yearly_dividends = []
+
+                    for i, annual_dividend in enumerate(annual_dividends):
+                        yearly_dividend = annual_dividend * \
+                            int(dividend_payout_count)
+                        yearly_dividends.append(yearly_dividend)
+
+                    print(yearly_dividends)
+
+                    intrinsic_value = round((yearly_dividends[-1] * (1 + USER_DDM_GROWTH_RATE / 100) / (
+                        USER_DISCOUNT_RATE - USER_DDM_GROWTH_RATE / 100)), 2)
+
+                    print(intrinsic_value)
+
+                    company_data["annual_dividends"] = annual_dividends.to_dict()
+                    company_data["yearly_dividends"] = yearly_dividends
+                    company_data["ddm_fair_value"] = intrinsic_value
 
         except Exception as e:
 

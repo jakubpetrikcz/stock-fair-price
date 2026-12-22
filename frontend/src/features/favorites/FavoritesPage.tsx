@@ -1,3 +1,5 @@
+import { ErrorDisplay } from '../../components/ErrorDisplay/ErrorDisplay';
+import { LoadingIndicator } from '../../components/LoadingIndicator/LoadingIndicator';
 import { useGetFavoritesQuery } from './api/favoritesApi';
 import { Favorites } from './components/Favorites';
 
@@ -10,11 +12,11 @@ export const FavoritesPage = () => {
   } = useGetFavoritesQuery(undefined, { refetchOnMountOrArgChange: true });
 
   if (isLoading || isFetching) {
-    return <div>Loading...</div>;
+    return <LoadingIndicator />;
   }
 
   if (!favoriteStocks || isError) {
-    return <div>Error...</div>;
+    return <ErrorDisplay />;
   }
 
   return (

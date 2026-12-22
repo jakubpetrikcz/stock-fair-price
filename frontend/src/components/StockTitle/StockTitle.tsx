@@ -4,13 +4,14 @@ import {
   useAddFavoriteMutation,
   useDeleteFavoriteMutation,
   useGetFavoriteQuery,
-} from '../favorites/api/favoritesApi';
+} from '../../features/favorites/api/favoritesApi';
 
-type DcfTitleProps = {
+type StockTitleProps = {
+  title: string;
   stockId: string;
 };
 
-export const DcfTitle = ({ stockId }: DcfTitleProps) => {
+export const StockTitle = ({ title, stockId }: StockTitleProps) => {
   const { data: favoriteStock } = useGetFavoriteQuery(stockId, {
     refetchOnMountOrArgChange: true,
   });
@@ -19,9 +20,7 @@ export const DcfTitle = ({ stockId }: DcfTitleProps) => {
 
   return (
     <div className='flex items-center gap-2'>
-      <h1 className='text-4xl font-bold mb-2'>
-        Discounted Cash Flow Analysis Model (DCF)
-      </h1>
+      <h1 className='text-4xl font-bold mb-2'>{title}</h1>
       <button
         className='cursor-pointer'
         onClick={() =>

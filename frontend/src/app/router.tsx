@@ -6,6 +6,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { Authenticated } from '../layouts/Authenticated/Authenticated';
 import { Unauthenticated } from '../layouts/Unauthenticated/Unauthenticated';
+import { DdmPage } from '../features/ddm/DdmPage';
 
 const router = createBrowserRouter([
   {
@@ -19,6 +20,10 @@ const router = createBrowserRouter([
       {
         path: 'dcf',
         element: <DcfPage />,
+      },
+      {
+        path: 'ddm',
+        element: <DdmPage />,
       },
       {
         path: 'favorites',

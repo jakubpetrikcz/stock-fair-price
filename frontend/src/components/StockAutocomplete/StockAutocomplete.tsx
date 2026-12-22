@@ -5,6 +5,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { selectStock } from './stores/stocksSlice';
 import type { AppDispatch } from '../../stores/store';
 import { selectedStockSelector } from './stores/selectors';
+import { LoadingIndicator } from '../LoadingIndicator/LoadingIndicator';
+import { ErrorDisplay } from '../ErrorDisplay/ErrorDisplay';
 
 export const StockAutocomplete = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -13,11 +15,11 @@ export const StockAutocomplete = () => {
   const { data: stocks, isLoading, isError } = useGetSearchStocksQuery();
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <LoadingIndicator />;
   }
 
   if (!stocks || isError) {
-    return <div>Error...</div>;
+    return <ErrorDisplay />;
   }
 
   const onSelected = (value: string) => {
@@ -30,8 +32,8 @@ export const StockAutocomplete = () => {
       <Autocomplete
         name='tickers'
         renderOptions={(setValue, value, setFocused) => {
-          const normalizeValue = value.toLowerCase();
-          return normalizeValue === selectedStock.toLowerCase()
+          const query = value.trim().toLowerCase();
+          return query === selectedStock.toLowerCase()
             ? stocks.map((stock) => (
                 <StockOption
                   key={stock.ticker}
@@ -45,7 +47,7 @@ export const StockAutocomplete = () => {
                 .filter((stock) => {
                   const stockSelect =
                     `${stock.ticker} - ${stock.name}`.toLowerCase();
-                  return stockSelect.includes(normalizeValue);
+                  return stockSelect.includes(query);
                 })
                 .map((stock) => (
                   <StockOption
