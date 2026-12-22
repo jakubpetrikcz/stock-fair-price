@@ -2,41 +2,33 @@ import { useState } from 'react';
 import { NavMenu } from '../NavMenu/NavMenu';
 import classNames from 'classnames';
 import { LogoContainer } from '../LogoContainer/LogoContainer';
-import {
-  useGetProfileQuery,
-  useLogoutUserMutation,
-} from '../../stores/service/authApi';
-import { useNavigate } from 'react-router';
+import { useGetProfileQuery } from '../../stores/service/authApi';
+import { Profile } from '../Profile/Profile';
 
 export const Sidebar = () => {
   const { data: user } = useGetProfileQuery();
   const [isOpen, setIsOpen] = useState(true);
-  const navigate = useNavigate();
 
-  const [logoutUser] = useLogoutUserMutation();
-
-  const handleLogout = async () => {
-    await logoutUser().unwrap();
-
-    navigate('/');
+  const toggleSidebar = () => {
+    setIsOpen((previousIsOpen) => !previousIsOpen);
   };
 
   return (
-    <div
-      className={classNames(
-        'w-full max-w-fit min-h-svh px-4 py-8 z-10 shadow-2xl bg-white flex flex-col justify-between',
-        {
-          'min-w-62.5 px-8': isOpen,
-        },
-      )}
-    >
-      <div>
-        <LogoContainer isOpen={isOpen} setIsOpen={setIsOpen} />
-        <NavMenu isOpen={isOpen} />
-      </div>
-      <div className='flex flex-col justify-center items-center gap-2'>
-        {user && <p>{user.name}</p>}
-        <button onClick={handleLogout}>Logout</button>
+    <div className='w-20 shrink-0 md:w-auto'>
+      <div
+        className={classNames(
+          'fixed inset-y-0 left-0 z-20 min-h-svh shrink-0 overflow-hidden px-5 py-8 shadow-2xl bg-white flex flex-col justify-between transition-[width] duration-300 ease-in-out md:static',
+          {
+            'w-62.5': isOpen,
+            'w-20': !isOpen,
+          },
+        )}
+      >
+        <div>
+          <LogoContainer isOpen={isOpen} onToggle={toggleSidebar} />
+          <NavMenu isOpen={isOpen} />
+        </div>
+        {user && <Profile user={user} isOpen={isOpen} />}
       </div>
     </div>
   );
