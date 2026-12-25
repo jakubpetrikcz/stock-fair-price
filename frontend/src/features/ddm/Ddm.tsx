@@ -29,7 +29,7 @@ export const Ddm = ({ ticker }: DdmProps) => {
 
   const years = Object.keys(stock.annual_dividends).map((key) => Number(key));
 
-  const fairPrice = ddmStock?.fair_value ?? stock.dcf_fair_value;
+  const fairPrice = ddmStock?.fair_value ?? stock.ddm_fair_value;
 
   return (
     <div className='mt-5'>
