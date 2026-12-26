@@ -257,8 +257,6 @@ def get_financial_data():
                 annual_dividends = dividends.groupby(
                     dividends.index.year).last().tail(5)
 
-                print(annual_dividends)
-
                 current_year = pd.Timestamp.now().year
                 last_year = annual_dividends.index[-1]
 
@@ -267,8 +265,6 @@ def get_financial_data():
                     dividend_payout_count = dividends.groupby(
                         dividends.index.year).count().iloc[-2]
 
-                    print(dividend_payout_count)
-
                     yearly_dividends = []
 
                     for i, annual_dividend in enumerate(annual_dividends):
@@ -276,12 +272,8 @@ def get_financial_data():
                             int(dividend_payout_count)
                         yearly_dividends.append(yearly_dividend)
 
-                    print(yearly_dividends)
-
                     intrinsic_value = round((yearly_dividends[-1] * (1 + USER_DDM_GROWTH_RATE / 100) / (
                         USER_DISCOUNT_RATE - USER_DDM_GROWTH_RATE / 100)), 2)
-
-                    print(intrinsic_value)
 
                     company_data["annual_dividends"] = annual_dividends.to_dict()
                     company_data["yearly_dividends"] = yearly_dividends
